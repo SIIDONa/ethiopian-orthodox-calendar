@@ -1,8 +1,10 @@
-node_modules/
-dist/
-android/.gradle/
-android/app/build/
-android/build/
-android/local.properties
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+*.keystore
+*.jks
 *.log
 .DS_Store

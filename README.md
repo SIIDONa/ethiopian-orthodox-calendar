@@ -1,28 +1,24 @@
-# የኢትዮጵያ ኦርቶዶክስ ቀንና ሰዓት መቁጠሪያ (Android App + PWA)
+# የኢትዮጵያ ኦርቶዶክስ ቀንና ሰዓት መቁጠሪያ — 100% Pure Native Android
 
-ቀላል፣ ያልተጨናነቀ (page-by-page) የኢትዮጵያ ኦርቶዶክስ ቀንና ሰዓት መቁጠሪያ መተግበሪያ — ከ **Resizable Android Home-Screen Widget** እና **GitHub Actions APK Build** ጋር።
+በ **Kotlin + Jetpack Compose + Material 3** የተገነባ **100% እውነተኛ Native Android** መተግበሪያ — ምንም WebView፣ JavaScript ወይም Capacitor የሌለበት፣ ሙሉ በሙሉ **Offline** (ያለ `INTERNET` permission!) የሚሠራ።
 
-## ዋና ገጾች (5 ንጹህ ገጾች)
-1. **ዛሬ (`home`)** — የኢትዮጵያ አናሎግና ዲጂታል ሰዓት (`UTC+3`)፣ የዛሬ ጾምና የProgress Bar፣ ወርኃዊ መታሰቢያ፣ ፀሐይ መውጫ/መጥለቂያ እና ቀጣይ በዓል።
-2. **ቀን (`calendar`)** — የ13 ወራት ኦርቶዶክስ ቀን መቁጠሪያ (`ጳጉሜ` 5/6)፣ በዓል/ጾም/ማስታወሻ ምልክቶች፣ ዝርዝር የዕለት Modal Sheet እና የ**ባሕረ ሐሳብ** ሰንጠረዥ።
-3. **መቀየሪያ (`converter`)** — ንጹህ `EC → GC` እና `GC → EC` ቀን መቀየሪያ።
-4. **ተግባር (`tools`)** — Stopwatch / Countdown Timer (ከድምፅ ጋር)፣ የግል ማስታወሻ (`localStorage` + `.ics` Export) እና የዳያስፖራ የዓለም ሰዓት።
-5. **ቅንብር (`settings`)** — ግዕዝ/አረብኛ ቁጥሮች፣ አማርኛ/EN፣ ከተማ ምርጫ፣ ብርሃን/ጨለማ Theme፣ የዓመቱን በዓላት `.ics` Export እና **Resizable Widget Studio**።
+*(የቀድሞው Hybrid Capacitor/PWA ስሪት በ `v1-hybrid-capacitor` Git tag ላይ ተቀምጧል።)*
 
-## በ GitHub Actions ወደ APK መቀየር
-1. ይህን አቃፊ (`ethiopian-orthodox-calendar-app`) ወደ አዲስ GitHub Repository ይጫኑ (`git push`)።
-2. ወደ GitHub **Actions** ትር ይሂዱ።
-3. **Build Ethiopian Orthodox Calendar APK** workflow በራስ-ሰር ይጀምራል (ወይም `Run workflow` ይጫኑ)።
-4. ሲያልቅ ከ **Artifacts** ስር **`ethiopian-orthodox-calendar-debug-apk`** ያውርዱና በAndroid ስልክዎ ላይ ይጫኑ።
+## 5 ንጹህ Native ገጾች
+1. **ዛሬ (`HomeClockScreen.kt`)** — Native `Canvas` የኢትዮጵያ አናሎግና ዲጂታል ሰዓት (`UTC+3`)፣ የዛሬ ጾም ከProgress Bar ጋር፣ ወርኃዊ መታሰቢያ፣ ፀሐይ መውጫ/መጥለቂያ (8 የኢትዮጵያ ከተሞች) እና ቀጣይ በዓል።
+2. **ቀን (`CalendarScreen.kt`)** — የ13 ወራት ኦርቶዶክስ ቀን መቁጠሪያ (`ጳጉሜ` 5/6)፣ በዓል/ጾም/ማስታወሻ ምልክቶች፣ Native `ModalBottomSheet` የዕለት ዝርዝር እና **ባሕረ ሐሳብ** ሰንጠረዥ።
+3. **መቀየሪያ (`ConverterScreen.kt`)** — ንጹህ `EC → GC` እና `GC → EC` ቀን መቀየሪያ (ከNative `DatePickerDialog` እና ፈጣን በዓል ምርጫዎች ጋር)።
+4. **ተግባር (`ToolsScreen.kt`)** — Stopwatch/Countdown (`ToneGenerator` ድምፅ)፣ የግል ማስታወሻ (`SharedPreferences` + `.ics` Share Sheet) እና የዳያስፖራ ዓለም ሰዓት።
+5. **ቅንብር (`SettingsScreen.kt`)** — ግዕዝ/123፣ አማርኛ/EN፣ ገጽታ (`Auto`/`Light`/`Dark`)፣ ከተማ፣ **Live-Synced Native Widget Preview + One-Tap "Pin Widget"** (`requestPinAppWidget`) እና የዓመቱ በዓላት `.ics` Export።
 
-## እውነተኛ Android Home-Screen Widget
-APKን ከጫኑ በኋላ በስልክዎ Home Screen ላይ ረዘም አድርገው በመጫን፦
-`Widgets` → **`የኢትዮጵያ ሰዓት`** በመምረጥ መጠኑን (`resizeMode="horizontal|vertical"`) እንደፈለጉ ማስፋት/ማሳነስ ይችላሉ።
+## Native Resizable Home-Screen Widget (`EthClockWidgetProvider.kt`)
+- ከApp ቅንብሮች ጋር በቀጥታ የተገናኘ (ግዕዝ/123፣ ብርሃን/ጨለማ Theme፣ ቀለም መስመር፣ GC ቀን፣ በዓል/ጾም ወዲያውኑ Widget ላይ ይቀየራል!)።
+- መጠኑ በአግድምና በቁመት የሚስተካከል (`resizeMode="horizontal|vertical"`)።
 
-## Local Development & Build
+## Build via GitHub Actions
+Push ሲያደርጉ `.github/workflows/build-android.yml` በራስ-ሰር **`ethiopian-orthodox-calendar-native-apk`** (`app-debug.apk`) ያዘጋጃል።
+
+## Local Build
 ```bash
-npm install
-npm run dev           # Web preview (Vite)
-npm run build         # Production PWA build -> dist/
-npm run android:debug # Build APK -> android/app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug
 ```
