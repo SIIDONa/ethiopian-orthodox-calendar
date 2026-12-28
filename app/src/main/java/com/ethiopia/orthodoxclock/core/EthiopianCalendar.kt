@@ -92,6 +92,7 @@ object EthiopianCalendar {
         City("addis", "አዲስ አበባ", "Addis Ababa", 9.032, 38.7469),
         City("bahirdar", "ባሕር ዳር", "Bahir Dar", 11.5742, 37.3614),
         City("hawassa", "ሐዋሳ", "Hawassa", 7.0504, 38.4955),
+        City("hosaena", "ሆሣዕና", "Hosaena", 7.5498, 37.8537),
         City("mekelle", "መቀሌ", "Mekelle", 13.4967, 39.4753),
         City("gondar", "ጎንደር", "Gondar", 12.6030, 37.4521),
         City("diredawa", "ድሬዳዋ", "Dire Dawa", 9.6009, 41.8501),

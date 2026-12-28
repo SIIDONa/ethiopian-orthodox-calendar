@@ -22,3 +22,10 @@ Push ሲያደርጉ `.github/workflows/build-android.yml` በራስ-ሰር **`e
 ```bash
 ./gradlew assembleDebug
 ```
+
+## About & Developer
+- **Developer:** መላኩ አብርሃም (Melaku Abraham)
+- **Organization:** MELAX DIGITALS
+- **Community (Telegram):** [t.me/melaxdigitals](https://t.me/melaxdigitals)
+- **Location:** ሆሣዕና፣ ኢትዮጵያ (Hosaena, Ethiopia)
+
