@@ -7,14 +7,33 @@
     android:background="@drawable/widget_bg_dark"
     android:padding="0dp">
 
+    <!-- 100% RemoteViews-safe ribbon using ImageView (no disallowed <View> tags) -->
     <LinearLayout
         android:id="@+id/widget_ribbon"
         android:layout_width="match_parent"
         android:layout_height="3dp"
         android:orientation="horizontal">
-        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#078930" />
-        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FCDD09" />
-        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DA121A" />
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scaleType="fitXY"
+            android:src="@drawable/stripe_green"
+            android:contentDescription="@null" />
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scaleType="fitXY"
+            android:src="@drawable/stripe_yellow"
+            android:contentDescription="@null" />
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scaleType="fitXY"
+            android:src="@drawable/stripe_red"
+            android:contentDescription="@null" />
     </LinearLayout>
 
     <LinearLayout

@@ -1,2 +1,3 @@
-# Preserve Ethiopian Orthodox Calendar classes if needed
 -keep class com.ethiopia.orthodoxclock.widget.** { *; }
+-keep class com.ethiopia.orthodoxclock.core.** { *; }
+-keepattributes *Annotation*

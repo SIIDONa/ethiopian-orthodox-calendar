@@ -262,7 +262,7 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("ስለ መተግበሪያው እና ገንቢ", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Text("MELAX DIGITALS · v2.1.0", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("MELAX DIGITALS · v2.2.0", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Icon(Icons.Rounded.ChevronRight, contentDescription = "ክፈት", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -281,7 +281,7 @@ fun SettingsScreen(
             ) {
                 Column {
                     Text("የኢትዮጵያ ሰዓትና ቀን መቁጠሪያ", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text("v2.1.0 · 100% Pure Native Android (Offline)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("v2.2.0 · 100% Pure Native Android (Offline)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
 
                 HorizontalDivider()

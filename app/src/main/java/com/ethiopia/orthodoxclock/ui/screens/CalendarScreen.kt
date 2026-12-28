@@ -67,12 +67,21 @@ fun CalendarScreen(
     var showBahire by remember { mutableStateOf(false) }
 
     val f: (Int) -> String = { n -> EthiopianCalendar.fmtNum(n, settings.useGeez) }
-    val firstJdn = EthiopianCalendar.ethToJdn(viewYear, viewMonth, 1)
-    val daysInMonth = EthiopianCalendar.ethMonthDays(viewYear, viewMonth)
-    val startOffset = EthiopianCalendar.weekdayFromJdn(firstJdn)
-    val gStart = EthiopianCalendar.jdnToGreg(firstJdn)
-    val gEnd = EthiopianCalendar.jdnToGreg(firstJdn + daysInMonth - 1)
+    val firstJdn = remember(viewYear, viewMonth) { EthiopianCalendar.ethToJdn(viewYear, viewMonth, 1) }
+    val daysInMonth = remember(viewYear, viewMonth) { EthiopianCalendar.ethMonthDays(viewYear, viewMonth) }
+    val startOffset = remember(firstJdn) { EthiopianCalendar.weekdayFromJdn(firstJdn) }
+    val gStart = remember(firstJdn) { EthiopianCalendar.jdnToGreg(firstJdn) }
+    val gEnd = remember(firstJdn, daysInMonth) { EthiopianCalendar.jdnToGreg(firstJdn + daysInMonth - 1) }
     val bh = remember(viewYear) { EthiopianCalendar.getBahireHasab(viewYear) }
+    val monthCells = remember(viewYear, viewMonth, events) {
+        (1..daysInMonth).map { dayNum ->
+            val cellJdn = firstJdn + dayNum - 1
+            val info = EthiopianCalendar.getDayOrthodoxInfo(cellJdn, false)
+            val greg = EthiopianCalendar.jdnToGreg(cellJdn)
+            val hasEvent = events.any { it.month == viewMonth && it.day == dayNum && (it.yearly || it.year == viewYear) }
+            Triple(cellJdn, Triple(info.annualFeasts.isNotEmpty(), info.fast != null, hasEvent), greg.day)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -148,7 +157,7 @@ fun CalendarScreen(
                 }
                 Spacer(Modifier.height(6.dp))
 
-                // Month grid
+                // Month grid (memoized!)
                 val totalCells = startOffset + daysInMonth
                 val rows = (totalCells + 6) / 7
                 for (r in 0 until rows) {
@@ -157,11 +166,9 @@ fun CalendarScreen(
                             val idx = r * 7 + c
                             val dayNum = idx - startOffset + 1
                             if (dayNum in 1..daysInMonth) {
-                                val cellJdn = firstJdn + dayNum - 1
-                                val info = EthiopianCalendar.getDayOrthodoxInfo(cellJdn, false)
-                                val greg = EthiopianCalendar.jdnToGreg(cellJdn)
+                                val (cellJdn, flags, gregDay) = monthCells[dayNum - 1]
+                                val (hasFeast, hasFast, hasEvent) = flags
                                 val isToday = cellJdn == todayJdn
-                                val hasEvent = events.any { it.month == viewMonth && it.day == dayNum && (it.yearly || it.year == viewYear) }
 
                                 Box(
                                     modifier = Modifier
@@ -181,7 +188,7 @@ fun CalendarScreen(
                                             color = if (isToday) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            greg.day.toString(),
+                                            gregDay.toString(),
                                             fontSize = 10.sp,
                                             color = if (isToday) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -192,10 +199,10 @@ fun CalendarScreen(
                                             .padding(bottom = 4.dp),
                                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                                     ) {
-                                        if (info.annualFeasts.isNotEmpty()) {
+                                        if (hasFeast) {
                                             Box(Modifier.size(4.5.dp).clip(CircleShape).background(if (isToday) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary))
                                         }
-                                        if (info.fast != null) {
+                                        if (hasFast) {
                                             Box(Modifier.size(4.5.dp).clip(CircleShape).background(if (isToday) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary))
                                         }
                                         if (hasEvent) {

@@ -87,78 +87,82 @@ class EthClockWidgetProvider : AppWidgetProvider() {
         }
 
         private fun updateSingle(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
-            val settings = SettingsRepository(context).loadSettings()
-            val now = EthiopianCalendar.getAddisNow()
-            val jdn = EthiopianCalendar.gregToJdn(now.greg.year, now.greg.month, now.greg.day)
-            val info = EthiopianCalendar.getDayOrthodoxInfo(jdn, false)
+            try {
+                val settings = SettingsRepository(context).loadSettings()
+                val now = EthiopianCalendar.getAddisNow()
+                val jdn = EthiopianCalendar.gregToJdn(now.greg.year, now.greg.month, now.greg.day)
+                val info = EthiopianCalendar.getDayOrthodoxInfo(jdn, false)
 
-            val f: (Int, Boolean) -> String = { n, pad -> EthiopianCalendar.fmtNum(n, settings.useGeez, pad) }
-            val ethH = EthiopianCalendar.getEthHour12(now.hour24)
-            val timeStr = "${f(ethH, false)}:${f(now.minute, true)}"
-            val period = EthiopianCalendar.getEthPeriod(now.hour24)
-            val mName = EthiopianCalendar.ETH_MONTHS[info.eth.month - 1]
-            val wd = EthiopianCalendar.WEEKDAYS_AM[info.weekdayIndex]
-            val badge = info.annualFeasts.firstOrNull() ?: info.fast?.name ?: info.saintPrimary
+                val f: (Int, Boolean) -> String = { n, pad -> EthiopianCalendar.fmtNum(n, settings.useGeez, pad) }
+                val ethH = EthiopianCalendar.getEthHour12(now.hour24)
+                val timeStr = "${f(ethH, false)}:${f(now.minute, true)}"
+                val period = EthiopianCalendar.getEthPeriod(now.hour24)
+                val mName = EthiopianCalendar.ETH_MONTHS[info.eth.month - 1]
+                val wd = EthiopianCalendar.WEEKDAYS_AM[info.weekdayIndex]
+                val badge = info.annualFeasts.firstOrNull() ?: info.fast?.name ?: info.saintPrimary
 
-            val isDark = when (settings.themeMode) {
-                "dark" -> true
-                "light" -> false
-                else -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                val isDark = when (settings.themeMode) {
+                    "dark" -> true
+                    "light" -> false
+                    else -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                }
+
+                val views = RemoteViews(context.packageName, R.layout.widget_eth_clock)
+                views.setInt(
+                    R.id.widget_root,
+                    "setBackgroundResource",
+                    if (isDark) R.drawable.widget_bg_dark else R.drawable.widget_bg_light
+                )
+                views.setViewVisibility(R.id.widget_ribbon, if (settings.widgetRibbon) View.VISIBLE else View.GONE)
+
+                views.setTextColor(R.id.widget_time, if (isDark) Color.WHITE else Color.parseColor("#161816"))
+                views.setTextColor(R.id.widget_period, Color.parseColor(if (isDark) "#34B383" else "#0F6B4B"))
+                views.setTextColor(R.id.widget_eth_date, Color.parseColor(if (isDark) "#E9ECEA" else "#232825"))
+                views.setTextColor(R.id.widget_sub_info, Color.parseColor(if (isDark) "#9AA59D" else "#5D645E"))
+
+                views.setTextViewText(R.id.widget_time, timeStr)
+                views.setTextViewText(R.id.widget_period, period)
+
+                val opts = manager.getAppWidgetOptions(appWidgetId)
+                val minWidth = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 200) ?: 200
+
+                val subParts = buildList {
+                    if (settings.widgetShowGreg) add(EthiopianCalendar.formatDualDate(now.greg))
+                    if (settings.widgetShowSaint) add(badge)
+                }.joinToString(" · ")
+
+                when {
+                    minWidth < 165 -> {
+                        views.setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, 22f)
+                        views.setTextViewText(R.id.widget_eth_date, "$mName ${f(info.eth.day, false)}")
+                        views.setViewVisibility(R.id.widget_sub_info, View.GONE)
+                    }
+                    minWidth < 250 -> {
+                        views.setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, 28f)
+                        views.setTextViewText(R.id.widget_eth_date, "$wd፣ $mName ${f(info.eth.day, false)}")
+                        views.setTextViewText(R.id.widget_sub_info, subParts)
+                        views.setViewVisibility(R.id.widget_sub_info, if (subParts.isEmpty()) View.GONE else View.VISIBLE)
+                    }
+                    else -> {
+                        views.setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, 34f)
+                        views.setTextViewText(R.id.widget_eth_date, "$wd፣ $mName ${f(info.eth.day, false)} ቀን ${f(info.eth.year, false)} ዓ.ም.")
+                        views.setTextViewText(R.id.widget_sub_info, subParts)
+                        views.setViewVisibility(R.id.widget_sub_info, if (subParts.isEmpty()) View.GONE else View.VISIBLE)
+                    }
+                }
+
+                val openIntent = Intent(context, MainActivity::class.java)
+                val pi = PendingIntent.getActivity(
+                    context,
+                    0,
+                    openIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                views.setOnClickPendingIntent(R.id.widget_root, pi)
+                manager.updateAppWidget(appWidgetId, views)
+            } catch (_: Throwable) {
+                // Safe guard against OEM launcher RemoteViews quirks
             }
-
-            val views = RemoteViews(context.packageName, R.layout.widget_eth_clock)
-            views.setInt(
-                R.id.widget_root,
-                "setBackgroundResource",
-                if (isDark) R.drawable.widget_bg_dark else R.drawable.widget_bg_light
-            )
-            views.setViewVisibility(R.id.widget_ribbon, if (settings.widgetRibbon) View.VISIBLE else View.GONE)
-
-            views.setTextColor(R.id.widget_time, if (isDark) Color.WHITE else Color.parseColor("#161816"))
-            views.setTextColor(R.id.widget_period, Color.parseColor(if (isDark) "#34B383" else "#0F6B4B"))
-            views.setTextColor(R.id.widget_eth_date, Color.parseColor(if (isDark) "#E9ECEA" else "#232825"))
-            views.setTextColor(R.id.widget_sub_info, Color.parseColor(if (isDark) "#9AA59D" else "#5D645E"))
-
-            views.setTextViewText(R.id.widget_time, timeStr)
-            views.setTextViewText(R.id.widget_period, period)
-
-            val opts = manager.getAppWidgetOptions(appWidgetId)
-            val minWidth = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 200) ?: 200
-
-            val subParts = buildList {
-                if (settings.widgetShowGreg) add(EthiopianCalendar.formatDualDate(now.greg))
-                if (settings.widgetShowSaint) add(badge)
-            }.joinToString(" · ")
-
-            when {
-                minWidth < 165 -> {
-                    views.setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, 22f)
-                    views.setTextViewText(R.id.widget_eth_date, "$mName ${f(info.eth.day, false)}")
-                    views.setViewVisibility(R.id.widget_sub_info, View.GONE)
-                }
-                minWidth < 250 -> {
-                    views.setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, 28f)
-                    views.setTextViewText(R.id.widget_eth_date, "$wd፣ $mName ${f(info.eth.day, false)}")
-                    views.setTextViewText(R.id.widget_sub_info, subParts)
-                    views.setViewVisibility(R.id.widget_sub_info, if (subParts.isEmpty()) View.GONE else View.VISIBLE)
-                }
-                else -> {
-                    views.setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, 34f)
-                    views.setTextViewText(R.id.widget_eth_date, "$wd፣ $mName ${f(info.eth.day, false)} ቀን ${f(info.eth.year, false)} ዓ.ም.")
-                    views.setTextViewText(R.id.widget_sub_info, subParts)
-                    views.setViewVisibility(R.id.widget_sub_info, if (subParts.isEmpty()) View.GONE else View.VISIBLE)
-                }
-            }
-
-            val openIntent = Intent(context, MainActivity::class.java)
-            val pi = PendingIntent.getActivity(
-                context,
-                0,
-                openIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            views.setOnClickPendingIntent(R.id.widget_root, pi)
-            manager.updateAppWidget(appWidgetId, views)
         }
     }
 }
