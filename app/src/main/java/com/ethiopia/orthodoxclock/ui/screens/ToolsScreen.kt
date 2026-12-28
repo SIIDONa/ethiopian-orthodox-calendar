@@ -166,7 +166,7 @@ private fun TimerPane(settings: AppSettings) {
                 fmtDur(if (isStopwatch) elapsedMs else cdRemMs),
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
-                fontFeatureSettings = "tnum"
+                style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")
             )
 
             Text(

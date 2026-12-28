@@ -143,7 +143,7 @@ fun HomeClockScreen(settings: AppSettings) {
                         fontSize = 42.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontFeatureSettings = "tnum"
+                        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")
                     )
                     Text(
                         text = period,
